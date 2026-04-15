@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Campus Lost & Found</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .admin-section { margin-bottom: 2rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .match-row { background-color: #e6f7ff; }
+        .btn-clear { background-color: #28a745; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Campus Lost & Found - Admin Dashboard</h1>
+            <nav>
+                <ul>
+                    <li><a href="../index.html">Main Site</a></li>
+                    <li><a href="dashboard.html" class="active">Monitoring DB</a></li>
+                    <li><a href="../cleared_items/cleared.html">Cleared Items</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <div class="admin-section">
+            <h2>Auto-Detected Matches</h2>
+            <div id="matchesContainer">Loading matches...</div>
+        </div>
+
+        <div class="admin-section">
+            <h2>Active Lost Reports</h2>
+            <div id="lostContainer">Loading...</div>
+        </div>
+
+        <div class="admin-section">
+            <h2>Active Found Reports</h2>
+            <div id="foundContainer">Loading...</div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = '/api';
+
+        function fetchAdminData() {
+            // Fetch matches
+            fetch(`${API_BASE}/admin/matches`)
+                .then(r => r.json())
+                .then(data => renderMatches(data));
+
+            // Fetch lost items
+            fetch(`${API_BASE}/items?type=lost`)
+                .then(r => r.json())
+                .then(data => renderTable(data, 'lostContainer', 'lost'));
+
+            // Fetch found items
+            fetch(`${API_BASE}/items?type=found`)
+                .then(r => r.json())
+                .then(data => renderTable(data, 'foundContainer', 'found'));
+        }
+
+        function clearItem(id, type) {
+            if (confirm("Are you sure you want to mark this item as Cleared/Returned?")) {
+                fetch(`${API_BASE}/admin/clear`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `id=${id}&type=${type}`
+                }).then(r => r.json())
+                  .then(data => {
+                      if(data.success) {
+                          alert("Item cleared successfully!");
+                          fetchAdminData();
+                      } else {
+                          alert("Failed to clear item.");
+                      }
+                  });
+            }
+        }
+
+        function renderMatches(matches) {
+            const container = document.getElementById('matchesContainer');
+            if (matches.length === 0) {
+                container.innerHTML = '<p>No automatic matches detected yet.</p>';
+                return;
+            }
+            let html = '<table><tr><th>Match ID</th><th>Lost Item ID</th><th>Found Item ID</th><th>Date</th></tr>';
+            matches.forEach(m => {
+                html += `<tr class="match-row">
+                            <td>${m.id}</td>
+                            <td>${m.lostItemId}</td>
+                            <td>${m.foundItemId}</td>
+                            <td>${m.createdAt}</td>
+                         </tr>`;
+            });
+            html += '</table>';
+            container.innerHTML = html;
+        }
+
+        function renderTable(items, elementId, type) {
+            const container = document.getElementById(elementId);
+            if (items.length === 0) {
+                container.innerHTML = `<p>No active ${type} reports.</p>`;
+                return;
+            }
+            let html = '<table><tr><th>ID</th><th>Name</th><th>Category</th><th>Contact Email</th><th>Phone</th><th>Action</th></tr>';
+            items.forEach(i => {
+                html += `<tr>
+                            <td>${i.id}</td>
+                            <td>${i.itemName}</td>
+                            <td>${i.category}</td>
+                            <td>${i.contactEmail}</td>
+                            <td>${i.mobileNumber}</td>
+                            <td><button class="btn-clear" onclick="clearItem(${i.id}, '${type}')">Clear/Return</button></td>
+                         </tr>`;
+            });
+            html += '</table>';
+            container.innerHTML = html;
+        }
+
+        // Initialize
+        fetchAdminData();
+    </script>
+</body>
+</html>

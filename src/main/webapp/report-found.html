@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Found Item - Campus Lost & Found</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Campus Lost & Found</h1>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="lost-items.html">Lost Items</a></li>
+                    <li><a href="found-items.html">Found Items</a></li>
+                    <li><a href="report-lost.html">Report Lost</a></li>
+                    <li><a href="report-found.html" class="active">Report Found</a></li>
+                    <li><a href="admin_dashboard_updates/dashboard.html">Admin</a></li>
+                    <li><a href="cleared_items/cleared.html">Cleared</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <div class="form-container">
+            <h2>Report a Found Item</h2>
+            <form id="reportFoundForm">
+                <input type="hidden" id="reportType" name="type" value="found">
+                
+                <div class="form-group">
+                    <label for="itemName">Item Name *</label>
+                    <input type="text" id="itemName" name="itemName" required placeholder="What did you find?">
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" name="category" required>
+                        <option value="">-- Select Category --</option>
+                        <option value="ID Card">ID Card</option>
+                        <option value="Wallet">Wallet</option>
+                        <option value="Phone/Electronics">Phone / Electronics</option>
+                        <option value="Keys">Keys</option>
+                        <option value="Bag/Backpack">Bag / Backpack</option>
+                        <option value="Clothing">Clothing / Accessories</option>
+                        <option value="Books/Stationery">Books / Stationery</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location Where it was Found</label>
+                    <input type="text" id="location" name="location" placeholder="e.g., Computer Lab 3">
+                </div>
+
+                <div class="form-group">
+                    <label for="dateFound">Date Found *</label>
+                    <input type="date" id="dateFound" name="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Detailed Description</label>
+                    <textarea id="description" name="description" placeholder="Description of the item..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="contactEmail">Contact Email *</label>
+                    <input type="email" id="contactEmail" name="contactEmail" required placeholder="To arrange return (e.g., student@college.edu)">
+                </div>
+
+                <div class="form-group">
+                    <label for="mobileNumber">Mobile Number *</label>
+                    <input type="tel" id="mobileNumber" name="mobileNumber" required placeholder="e.g., 123-456-7890">
+                </div>
+
+                <div class="form-group">
+                    <label for="homeAddress">Home Address *</label>
+                    <textarea id="homeAddress" name="homeAddress" required placeholder="Your full home address for verification and returns"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-secondary btn-submit">Submit Found Item</button>
+            </form>
+            <div id="formMessage" style="margin-top: 1rem; text-align: center; font-weight: bold;"></div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Campus Lost & Found System</p>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Set max date to today
+        document.getElementById('dateFound').max = new Date().toISOString().split("T")[0];
+    </script>
+</body>
+</html>

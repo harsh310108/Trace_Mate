@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost Items - Campus Lost & Found</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Campus Lost & Found</h1>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="lost-items.html" class="active">Lost Items</a></li>
+                    <li><a href="found-items.html">Found Items</a></li>
+                    <li><a href="report-lost.html">Report Lost</a></li>
+                    <li><a href="report-found.html">Report Found</a></li>
+                    <li><a href="admin_dashboard_updates/dashboard.html">Admin</a></li>
+                    <li><a href="cleared_items/cleared.html">Cleared</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <div class="page-header">
+            <h2>Items Reported as Lost</h2>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search by item name...">
+                <button class="btn btn-primary" onclick="searchItems('lost')">Search</button>
+            </div>
+        </div>
+
+        <div id="itemsContainer" class="items-grid">
+            <div class="empty-state">Loading lost items...</div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Campus Lost & Found System</p>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Load lost items when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchItems('lost');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Item - Campus Lost & Found</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .loading-container {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Campus Lost & Found</h1>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="lost-items.html">Lost Items</a></li>
+                    <li><a href="found-items.html">Found Items</a></li>
+                    <li><a href="report-lost.html">Report Lost</a></li>
+                    <li><a href="report-found.html">Report Found</a></li>
+                    <li><a href="admin_dashboard_updates/dashboard.html">Admin</a></li>
+                    <li><a href="cleared_items/cleared.html">Cleared</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <div class="form-container">
+            <h2>Edit Your Report</h2>
+            <div id="loadingMessage" class="loading-container">Loading your report data...</div>
+            
+            <form id="editReportForm" style="display: none;">
+                <input type="hidden" id="reportId" name="id">
+                <input type="hidden" id="reportType" name="type">
+                
+                <div class="form-group">
+                    <label for="itemName">Item Name *</label>
+                    <input type="text" id="itemName" name="itemName" required placeholder="e.g., iPhone 13, Blue Backpack">
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" name="category" required>
+                        <option value="">-- Select Category --</option>
+                        <option value="ID Card">ID Card</option>
+                        <option value="Wallet">Wallet</option>
+                        <option value="Phone/Electronics">Phone / Electronics</option>
+                        <option value="Keys">Keys</option>
+                        <option value="Bag/Backpack">Bag / Backpack</option>
+                        <option value="Clothing">Clothing / Accessories</option>
+                        <option value="Books/Stationery">Books / Stationery</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location Where it was Lost/Found</label>
+                    <input type="text" id="location" name="location" placeholder="e.g., Library 2nd Floor, Main Cafeteria">
+                </div>
+
+                <div class="form-group">
+                    <label for="dateItem" id="dateLabel">Date *</label>
+                    <input type="date" id="dateItem" name="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Detailed Description</label>
+                    <textarea id="description" name="description" placeholder="Any specific details like color, brand, recognizable marks..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="contactEmail">Contact Email *</label>
+                    <input type="email" id="contactEmail" name="contactEmail" required placeholder="student@college.edu">
+                </div>
+
+                <div class="form-group">
+                    <label for="mobileNumber">Mobile Number *</label>
+                    <input type="tel" id="mobileNumber" name="mobileNumber" required placeholder="e.g., 123-456-7890">
+                </div>
+
+                <div class="form-group">
+                    <label for="homeAddress">Home Address *</label>
+                    <textarea id="homeAddress" name="homeAddress" required placeholder="Your full home address for verification and returns"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-submit">Save Changes</button>
+            </form>
+            <div id="formMessage" style="margin-top: 1rem; text-align: center; font-weight: bold;"></div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Campus Lost & Found System</p>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('dateItem').max = new Date().toISOString().split("T")[0];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            const type = params.get('type');
+            
+            if (!id || !type) {
+                document.getElementById('loadingMessage').innerHTML = `<span style="color: red;">Error: Item ID or Type missing in URL.</span>`;
+                return;
+            }
+
+            document.getElementById('reportId').value = id;
+            document.getElementById('reportType').value = type;
+            document.getElementById('dateLabel').textContent = type === 'lost' ? 'Date Lost *' : 'Date Found *';
+
+            fetch(`/api/item?id=${id}&type=${type}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data && Object.keys(data).length > 0) {
+                        document.getElementById('loadingMessage').style.display = 'none';
+                        document.getElementById('editReportForm').style.display = 'block';
+
+                        document.getElementById('itemName').value = data.itemName || '';
+                        document.getElementById('category').value = data.category || '';
+                        document.getElementById('location').value = data.location || '';
+                        document.getElementById('dateItem').value = data.date || '';
+                        document.getElementById('description').value = data.description || '';
+                        document.getElementById('contactEmail').value = data.contactEmail || '';
+                        document.getElementById('mobileNumber').value = data.mobileNumber || '';
+                        document.getElementById('homeAddress').value = data.homeAddress || '';
+                    } else {
+                        document.getElementById('loadingMessage').innerHTML = `<span style="color: red;">Error: Item not found.</span>`;
+                    }
+                })
+                .catch(err => {
+                    console.error('Error fetching item:', err);
+                    document.getElementById('loadingMessage').innerHTML = `<span style="color: red;">Failed to load item data.</span>`;
+                });
+        });
+
+        // Submit listener for Edit Form
+        const editReportForm = document.getElementById('editReportForm');
+        if (editReportForm) {
+            editReportForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(editReportForm);
+                const urlEncodedData = new URLSearchParams(formData).toString();
+                
+                const messageDiv = document.getElementById('formMessage');
+                messageDiv.textContent = "Saving changes...";
+                messageDiv.style.color = "#333";
+
+                fetch('/api/report/edit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: urlEncodedData
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.json();
+                })
+                .then(result => {
+                    if (result.success) {
+                        messageDiv.textContent = "Changes saved successfully!";
+                        messageDiv.style.color = "green";
+                        // Optionally redirect after a moment
+                        setTimeout(() => {
+                            const type = document.getElementById('reportType').value;
+                            window.location.href = type === 'lost' ? 'lost-items.html' : 'found-items.html';
+                        }, 1500);
+                    } else {
+                        messageDiv.textContent = "Failed to update: " + (result.message || "Unknown error");
+                        messageDiv.style.color = "red";
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    messageDiv.textContent = "An error occurred while connecting to the server.";
+                    messageDiv.style.color = "red";
+                });
+            });
+        }
+    </script>
+</body>
+</html>

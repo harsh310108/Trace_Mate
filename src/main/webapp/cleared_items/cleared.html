@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cleared Items - Campus Lost & Found</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Campus Lost & Found - Cleared Cases</h1>
+            <nav>
+                <ul>
+                    <li><a href="../index.html">Main Site</a></li>
+                    <li><a href="../admin_dashboard_updates/dashboard.html">Monitoring DB</a></li>
+                    <li><a href="cleared.html" class="active">Cleared Items</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <h2>Successfully Returned / Cleared Items Archive</h2>
+        <div id="clearedContainer">Loading...</div>
+    </main>
+
+    <script>
+        const API_BASE = '/api';
+
+        function fetchClearedData() {
+            fetch(`${API_BASE}/admin/cleared_list`)
+                .then(r => r.json())
+                .then(items => {
+                    const container = document.getElementById('clearedContainer');
+                    if (items.length === 0) {
+                        container.innerHTML = '<p>No items have been cleared yet.</p>';
+                        return;
+                    }
+                    let html = '<table><tr><th>ID</th><th>Name</th><th>Category</th><th>Original Type</th><th>Cleared Date</th></tr>';
+                    items.forEach(i => {
+                        html += `<tr>
+                                    <td>${i.id}</td>
+                                    <td>${i.itemName}</td>
+                                    <td>${i.category}</td>
+                                    <td>${i.originalType}</td>
+                                    <td>${i.date}</td>
+                                 </tr>`;
+                    });
+                    html += '</table>';
+                    container.innerHTML = html;
+                });
+        }
+
+        fetchClearedData();
+    </script>
+</body>
+</html>
